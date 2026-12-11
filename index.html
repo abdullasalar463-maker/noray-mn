@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noray Mn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6fc;font-family:Arial;color:#18334e}
+header{background:#0879d9;color:white;padding:25px;text-align:center;border-radius:0 0 25px 25px}
+main{max-width:480px;margin:auto;padding:18px}
+.card{background:white;padding:20px;border-radius:18px;margin-top:18px;box-shadow:0 3px 15px #dce5ef}
+h2{color:#0879d9}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #ccd8e5;border-radius:10px;font-size:16px}
+button{background:#0879d9;color:white;border:0;border-radius:10px;padding:14px;width:100%;margin-top:10px;font-size:16px}
+.alt{background:#e6f2ff;color:#0879d9}
+.hidden{display:none}
+nav{display:flex;gap:5px}
+nav button{padding:9px}
+small{color:#718096}
+</style>
+</head>
+<body>
+<header>
+<h1>🏥 Noray Mn</h1>
+<p>نۆرەی من - گرتنی نۆرەی پزیشک</p>
+<nav>
+<button onclick="language('ku')">کوردی</button>
+<button onclick="language('ar')">عربي</button>
+<button onclick="language('en')">English</button>
+</nav>
+</header>
+<main>
+<section class="card" id="home">
+<h2>بەخێربێیت ❤️</h2>
+<p>بۆ گرتنی نۆرە، سەرەتا هەژمار دروست بکە.</p>
+<button onclick="show('register')">دروستکردنی هەژمار</button>
+<button class="alt" onclick="show('login')">چوونەژوورەوە</button>
+</section>
+
+<section class="card hidden" id="register">
+<h2>دروستکردنی هەژمار</h2>
+<input id="name" placeholder="ناوی تەواو">
+<input id="phone" type="tel" placeholder="ژمارەی مۆبایل">
+<input id="pass" type="password" placeholder="وشەی نهێنی">
+<button onclick="register()">دروستکردنی هەژمار</button>
+<button class="alt" onclick="show('home')">گەڕانەوە</button>
+</section>
+
+<section class="card hidden" id="verify">
+<h2>پشتڕاستکردنەوە</h2>
+<p>کۆدی ٦ ژمارەیی تاقیکردنەوە بنووسە:</p>
+<input id="otp" maxlength="6" inputmode="numeric" placeholder="123456">
+<button onclick="verify()">پشتڕاستکردنەوە</button>
+</section>
+
+<section class="card hidden" id="login">
+<h2>چوونەژوورەوە</h2>
+<input id="loginphone" placeholder="ژمارەی مۆبایل">
+<input id="loginpass" type="password" placeholder="وشەی نهێنی">
+<button onclick="login()">چوونەژوورەوە</button>
+<button class="alt" onclick="show('home')">گەڕانەوە</button>
+</section>
+
+<section class="card hidden" id="profile">
+<h2>هەژماری تایبەتی نەخۆش ❤️</h2>
+<p id="welcome"></p>
+<button onclick="show('booking')">گرتنی نۆرەی پزیشک</button>
+<button class="alt" onclick="logout()">دەرچوون</button>
+</section>
+
+<section class="card hidden" id="booking">
+<h2>گرتنی نۆرە</h2>
+<input id="hospital" placeholder="ناوی نەخۆشخانە">
+<input id="doctor" placeholder="ناوی پزیشک">
+<input id="date" type="date">
+<button onclick="book()">نۆرە بگرە</button>
+<p id="bookingresult"></p>
+<button class="alt" onclick="show('profile')">گەڕانەوە</button>
+</section>
+</main>
+<script>
+let currentUser=null,code='';
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+function register(){
+let n=name.value.trim(),p=phone.value.trim(),pw=pass.value;
+if(!n||!p||pw.length<4){alert('تکایە هەموو خانەکان پڕ بکەرەوە. وشەی نهێنی لانیکەم ٤ پیت بێت.');return}
+if(localStorage.getItem('user_'+p)){alert('ئەم ژمارەیە پێشتر تۆمار کراوە.');return}
+code=String(Math.floor(100000+Math.random()*900000));
+currentUser={name:n,phone:p,password:pw,verified:false};
+show('verify');
+alert('کۆدی تاقیکردنەوە: '+code+' - ئەم کۆدە تەنها بۆ تاقیکردنەوەیە، بە واتساپ نانێردرێت.');
+}
+function verify(){
+if(otp.value!==code){alert('کۆدەکە هەڵەیە.');return}
+currentUser.verified=true;
+localStorage.setItem('user_'+currentUser.phone,JSON.stringify(currentUser));
+enter();
+}
+function login(){
+let p=loginphone.value.trim(),pw=loginpass.value;
+let u=localStorage.getItem('user_'+p);
+if(!u){alert('هەژمار نەدۆزرایەوە.');return}
+u=JSON.parse(u);
+if(u.password!==pw){alert('وشەی نهێنی هەڵەیە.');return}
+currentUser=u;enter();
+}
+function enter(){
+welcome.textContent='بەخێربێیت '+currentUser.name;
+show('profile');
+}
+function logout(){currentUser=null;show('home')}
+function book(){
+if(!hospital.value||!doctor.value||!date.value){alert('هەموو خانەکان پڕ بکەرەوە');return}
+bookingresult.textContent='داواکاری نۆرەی تاقیکردنەوە تۆمار کرا. ژمارە: '+Math.floor(1000+Math.random()*9000);
+}
+function language(l){
+if(l==='ar')document.documentElement.dir='rtl';
+if(l==='en')document.documentElement.dir='ltr';
+if(l==='ku')document.documentElement.dir='rtl';
+alert(l==='ku'?'زمانی کوردی':l==='ar'?'اللغة العربية':'English language - وەشانی تەواوی وەرگێڕان دواتر زیاد دەکرێت');
+}
+</script>
+</body>
+</html>
